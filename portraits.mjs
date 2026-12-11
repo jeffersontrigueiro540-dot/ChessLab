@@ -15,8 +15,8 @@ async function gather(){
  const result={};
  for(const [name,file] of Object.entries(files)){
   const v=byFile.get(file.replace(/_/g,' ')),m=v?.extmetadata||{},license=plain(m.LicenseShortName?.value),artist=plain(m.Attribution?.value||m.Artist?.value),url=v?.thumburl||v?.url;
-  if(!url||!/^https:\/\/upload\.wikimedia\.org\//.test(url)||!(/^(CC BY(?:-SA)?(?:\s|$)|CC0(?:\s|$)|Public domain)/i.test(license))||(!artist&&!/public domain|CC0/i.test(license)))continue;
-  const source=v.descriptionurl||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replace(/ /g,'_')),licenseUrl=m.LicenseUrl?.value||'';
+  if(!url||!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(url)||!(/^(CC BY(?:-SA)?(?:\s|$)|CC0(?:\s|$)|Public domain)/i.test(license))||(!artist&&!/public domain|CC0/i.test(license)))continue;
+  const source=v.descriptionurl||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replace(/ /g,'_')),licenseUrl=(m.LicenseUrl?.value||'').replace(/^http:\/\/creativecommons\.org\//,'https://creativecommons.org/');
   if(!source.startsWith('https://commons.wikimedia.org/'))continue;
   result[name]={url,source,artist:artist||'Domínio público',license,licenseUrl:/^https:\/\/creativecommons\.org\//.test(licenseUrl)?licenseUrl:''};
  }
